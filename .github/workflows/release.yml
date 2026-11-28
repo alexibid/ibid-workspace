@@ -313,6 +313,8 @@ jobs:
         with:
           name: web
           path: dist/${{ env.PROJECT }}/browser
+      - name: Refuse to deploy a bundle without its content
+        run: node tools/ci/verify-release-content.mjs "$PROJECT" "dist/$PROJECT/browser"
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
