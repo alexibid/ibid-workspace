@@ -11,10 +11,6 @@
     align-items: center;
     display: flex;
     gap: var(--space-3);
-
-    &--nested {
-      padding-inline-start: var(--space-4);
-    }
   }
 
   &__name {
@@ -57,7 +53,8 @@
 
     &--busy,
     &--running,
-    &--disconnected {
+    &--disconnected,
+    &--warning {
       background: var(--color-warn);
     }
 

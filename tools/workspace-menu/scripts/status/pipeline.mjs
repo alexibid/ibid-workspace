@@ -1,4 +1,5 @@
-import { run } from './shell.mjs';
+import { DEPENDABOT_WORKFLOW, readDependabotAlerts } from './dependabot.mjs';
+import { run, settle } from './shell.mjs';
 
 const REPOSITORY = 'alexibid/ibid-workspace';
 const RUN_FIELDS = 'databaseId,workflowName,displayTitle,status,conclusion,url,headBranch,createdAt';
@@ -30,9 +31,18 @@ function readFailedJob(runId) {
   return { name: job.name, step: step?.name ?? '', url: job.url };
 }
 
+function dependabotDetails(entry) {
+  if (entry.workflowName !== DEPENDABOT_WORKFLOW) {
+    return { blocking: true };
+  }
+  const alerts = settle(() => ({ alerts: readDependabotAlerts(REPOSITORY) }), {}).value;
+  return { blocking: false, ...alerts };
+}
+
 function toRun(entry) {
   const failed = entry.status === 'completed' && entry.conclusion === 'failure';
   return {
+    ...dependabotDetails(entry),
     id: entry.databaseId,
     workflow: entry.workflowName,
     title: entry.displayTitle,

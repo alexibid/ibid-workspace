@@ -13,7 +13,12 @@ function dockerProblems(docker) {
 
 function containerProblem(container) {
   if (!container.exists) {
-    return [{ id: `container-missing:${container.name}`, level: 'warning', title: COPY.containerMissing(container.name) }];
+    return [{
+      id: `container-missing:${container.name}`,
+      level: 'warning',
+      title: COPY.containerMissing(container.name),
+      action: container.fixAction,
+    }];
   }
   if (!container.running) {
     return [{
@@ -24,7 +29,12 @@ function containerProblem(container) {
     }];
   }
   if (container.health === 'unhealthy') {
-    return [{ id: `container-unhealthy:${container.name}`, level: 'warning', title: COPY.containerUnhealthy(container.name) }];
+    return [{
+      id: `container-unhealthy:${container.name}`,
+      level: 'warning',
+      title: COPY.containerUnhealthy(container.name),
+      action: `container-restart:${container.name}`,
+    }];
   }
   return [];
 }
@@ -52,11 +62,19 @@ function pipelineProblem(entry) {
   const job = entry.failedJob;
   return [{
     id: `build-failed:${entry.id}`,
-    level: 'error',
+    level: entry.blocking ? 'error' : 'warning',
     title: COPY.buildFailed(entry.workflow),
-    detail: [job?.name, job?.step].filter(Boolean).join(' · ') || entry.title,
-    url: job?.url ?? entry.url,
+    detail: pipelineDetail(entry),
+    url: entry.alerts?.url ?? job?.url ?? entry.url,
   }];
+}
+
+function pipelineDetail(entry) {
+  if (entry.alerts) {
+    return COPY.alertsSummary(entry.alerts);
+  }
+  const job = entry.failedJob;
+  return [job?.name, job?.step].filter(Boolean).join(' · ') || entry.title;
 }
 
 export function findProblems({ online, docker, runners, pipeline }) {

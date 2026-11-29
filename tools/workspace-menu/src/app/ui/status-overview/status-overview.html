@@ -12,23 +12,7 @@
     </ul>
   </section>
 
-  <section class="o-panel o-stack">
-    <h2>{{ copy.sections.docker }}</h2>
-    <ul class="status-list">
-      <li class="status-list__row">
-        <span [class]="'status-list__dot status-list__dot--' + (status().docker.running ? 'idle' : 'off')"></span>
-        <span class="status-list__name">Docker</span>
-        <span class="status-list__meta">{{ status().docker.running ? copy.dockerOn : copy.dockerOff }}</span>
-      </li>
-      @for (container of status().docker.containers; track container.name) {
-        <li class="status-list__row status-list__row--nested">
-          <span [class]="'status-list__dot status-list__dot--' + (container.running ? 'idle' : 'off')"></span>
-          <span class="status-list__name u-code">{{ container.name }}</span>
-          <span class="status-list__meta">{{ container.health || container.state }}</span>
-        </li>
-      }
-    </ul>
-  </section>
+  <ibid-tools-local-services [docker]="status().docker" [storybooks]="status().storybooks" />
 
   <section class="o-panel o-stack">
     <h2>{{ copy.sections.pipeline }}</h2>
@@ -38,9 +22,9 @@
           <span [class]="'status-list__dot status-list__dot--' + runTone(run)"></span>
           <span class="status-list__name" [title]="run.title">
             <strong>{{ run.workflow }}</strong>
-            <span class="status-list__meta">{{ run.title }}</span>
+            <span class="status-list__meta">{{ run.alerts ? copy.alertsSummary(run.alerts) : run.title }}</span>
           </span>
-          <ibid-tools-button look="quiet" (click)="store.openLink(run.failedJob?.url ?? run.url)">
+          <ibid-tools-button look="quiet" (click)="store.openLink(run.alerts?.url ?? run.failedJob?.url ?? run.url)">
             {{ runState(run) }}
           </ibid-tools-button>
         </li>

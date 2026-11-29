@@ -4,6 +4,7 @@ WORKSPACE_DIR="${WORKSPACE_DIR:-$HOME/Projects/ibid-workspace}"
 RUNNER_DIR="${RUNNER_DIR:-$HOME/actions-runner}"
 GDRIVE_DIR="${GDRIVE_DIR:-$HOME/Google Drive/My Drive/ibid-builds}"
 LOCK_DIR="${TMPDIR:-/tmp}/ibid-workspace-menu/locks"
+LOG_DIR="${TMPDIR:-/tmp}/ibid-workspace-menu/logs"
 DOCKER_RUNNER_CONTAINER="ibid-ci-runner"
 export PATH="$HOME/.n/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools:$PATH"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -50,6 +51,30 @@ mac_runner() {
   fi
 }
 
+mac_runner_listening() {
+  pgrep -f "$RUNNER_DIR/bin/Runner.Listener run" >/dev/null 2>&1
+}
+
+wait_for_mac_runner() {
+  for _ in $(seq 1 30); do
+    mac_runner_listening && return 0
+    sleep 1
+  done
+  return 1
+}
+
+start_mac_runner() {
+  local label
+  mac_runner_listening && return 0
+  label=$(mac_runner_label)
+  if [ -n "$label" ]; then
+    launchctl kickstart "gui/$(id -u)/$label" || return 1
+  else
+    mac_runner start || return 1
+  fi
+  wait_for_mac_runner
+}
+
 docker_runner() {
   docker "$1" "$DOCKER_RUNNER_CONTAINER"
 }
@@ -57,10 +82,12 @@ docker_runner() {
 runner() {
   if [ "$2" = "docker" ]; then
     docker_runner "$1"
+  elif [ "$1" = "start" ]; then
+    start_mac_runner
   elif [ "$1" = "restart" ]; then
     mac_runner stop
     sleep 1
-    mac_runner start
+    start_mac_runner
   else
     mac_runner "$1"
   fi
@@ -72,6 +99,26 @@ runner_log() {
   else
     tail -f "$HOME/Library/Logs/$(mac_runner_label)/stdout.log"
   fi
+}
+
+run_nx_targets() {
+  local project=$1 target
+  shift
+  for target in "$@"; do
+    npx nx run "$project:$target" || return 1
+  done
+}
+
+start_storybook() {
+  mkdir -p "$LOG_DIR"
+  npx nx storybook "$1" </dev/null >"$LOG_DIR/storybook-$1.log" 2>&1
+}
+
+stop_listener() {
+  local pids
+  pids=$(lsof -ti "tcp:$1" -sTCP:LISTEN)
+  [ -z "$pids" ] && return 0
+  echo "$pids" | xargs kill
 }
 
 start_docker() {
@@ -137,7 +184,11 @@ sync_drive() {
 run_action() {
   case "$1" in
     docker-start) start_docker ;;
-    container-start) docker start "$2" ;;
+    container-start|container-stop|container-restart) docker "${1#container-}" "$2" ;;
+    container-log) docker logs -f --tail 200 "$2" ;;
+    nx-run) shift; run_nx_targets "$@" ;;
+    storybook-start) start_storybook "$2" ;;
+    storybook-stop) stop_listener "$2" ;;
     runner-start) runner start "$2" ;;
     runner-stop) runner stop "$2" ;;
     runner-restart) runner restart "$2" ;;

@@ -1,0 +1,88 @@
+<section class="o-panel o-stack">
+  <h2>{{ copy.sections.docker }}</h2>
+  <ul class="service-list">
+    <li class="service-list__row">
+      <span [class]="'service-list__dot service-list__dot--' + (docker().running ? 'idle' : 'off')"></span>
+      <span class="service-list__name">Docker</span>
+      <span class="service-list__meta">{{ docker().running ? copy.dockerOn : copy.dockerOff }}</span>
+    </li>
+  </ul>
+  @for (project of projects(); track project.name) {
+    <div class="service-list__project">
+      <div class="service-list__row">
+        <strong class="service-list__name u-code">{{ project.name }}</strong>
+        <ibid-tools-button look="quiet" (click)="run('compose-rebuild', project.name)">
+          {{ copy.serviceActions.rebuild }}
+        </ibid-tools-button>
+      </div>
+      <ul class="service-list">
+        @for (container of project.containers; track container.name) {
+          <li class="service-list__item">
+            <div class="service-list__row">
+              <span [class]="'service-list__dot service-list__dot--' + containerTone(container)"></span>
+              <span class="service-list__name">
+                <span class="u-code">{{ container.name }}</span>
+                <span class="service-list__meta">{{ containerState(container) }}</span>
+              </span>
+            </div>
+            <div class="service-list__actions">
+              @if (!container.exists) {
+                <ibid-tools-button (click)="store.runAction(container.fixAction)">{{ copy.fix }}</ibid-tools-button>
+              } @else if (container.running) {
+                <ibid-tools-button look="quiet" (click)="run('container-stop', container.name)">
+                  {{ copy.serviceActions.stop }}
+                </ibid-tools-button>
+                <ibid-tools-button look="quiet" (click)="run('container-restart', container.name)">
+                  {{ copy.serviceActions.restart }}
+                </ibid-tools-button>
+              } @else {
+                <ibid-tools-button (click)="run('container-start', container.name)">
+                  {{ copy.serviceActions.start }}
+                </ibid-tools-button>
+              }
+              @if (container.exists) {
+                <ibid-tools-button look="quiet" (click)="run('container-log', container.name)">
+                  {{ copy.serviceActions.logs }}
+                </ibid-tools-button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>
+
+<section class="o-panel o-stack">
+  <div class="service-list__row">
+    <h2 class="service-list__name">{{ copy.sections.storybook }}</h2>
+    <ibid-tools-button look="quiet" (click)="store.runAction(publishedStorybookAction)">
+      {{ copy.storybookPublished }}
+    </ibid-tools-button>
+  </div>
+  <ul class="service-list">
+    @for (storybook of storybooks(); track storybook.project) {
+      <li class="service-list__row">
+        <span [class]="'service-list__dot service-list__dot--' + (storybook.running ? 'idle' : 'off')"></span>
+        <span class="service-list__name">
+          <span class="u-code">{{ storybook.project }} · {{ storybook.port }}</span>
+          <span class="service-list__meta">
+            {{ storybook.running ? copy.storybookStates.running : copy.storybookStates.stopped }}
+          </span>
+        </span>
+        @if (storybook.running) {
+          <ibid-tools-button (click)="run('open-storybook', storybook.project)">
+            {{ copy.serviceActions.open }}
+          </ibid-tools-button>
+          <ibid-tools-button look="quiet" (click)="run('storybook-stop', storybook.project)">
+            {{ copy.serviceActions.stop }}
+          </ibid-tools-button>
+        } @else {
+          <ibid-tools-button (click)="run('storybook-start', storybook.project)">
+            {{ copy.serviceActions.start }}
+          </ibid-tools-button>
+        }
+      </li>
+    }
+  </ul>
+</section>

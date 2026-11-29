@@ -1,0 +1,12 @@
+{
+  "projects": ["ibid-website"],
+  "buildPaths": [
+    "package.json",
+    "package-lock.json",
+    "nx.json",
+    "tsconfig.base.json",
+    "firebase.json",
+    ".firebaserc",
+    "tools/builder"
+  ]
+}

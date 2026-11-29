@@ -8,6 +8,7 @@ export interface MenuAction {
 
 export interface ActionGroup {
   readonly title: string;
+  readonly panel?: string;
   readonly actions: readonly MenuAction[];
 }
 

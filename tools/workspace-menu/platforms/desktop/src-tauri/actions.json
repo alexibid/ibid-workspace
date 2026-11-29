@@ -111,10 +111,16 @@
             "runner-log",
             "mac"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "title": "Serviços Docker",
+      "panel": "docker",
+      "actions": [
         {
           "key": "container-start:ibid-ci-runner",
-          "label": "Ligar o contentor ibid-ci-runner",
+          "label": "Arrancar o contentor ibid-ci-runner",
           "run": "background",
           "args": [
             "container-start",
@@ -122,12 +128,275 @@
           ]
         },
         {
+          "key": "container-stop:ibid-ci-runner",
+          "label": "Parar o contentor ibid-ci-runner",
+          "run": "background",
+          "args": [
+            "container-stop",
+            "ibid-ci-runner"
+          ]
+        },
+        {
+          "key": "container-restart:ibid-ci-runner",
+          "label": "Reiniciar o contentor ibid-ci-runner",
+          "run": "background",
+          "args": [
+            "container-restart",
+            "ibid-ci-runner"
+          ]
+        },
+        {
+          "key": "container-log:ibid-ci-runner",
+          "label": "Ver os registos do contentor ibid-ci-runner",
+          "run": "terminal",
+          "args": [
+            "container-log",
+            "ibid-ci-runner"
+          ]
+        },
+        {
           "key": "container-start:papikapi-api",
-          "label": "Ligar o contentor papikapi-api",
+          "label": "Arrancar o contentor papikapi-api",
           "run": "background",
           "args": [
             "container-start",
             "papikapi-api"
+          ]
+        },
+        {
+          "key": "container-stop:papikapi-api",
+          "label": "Parar o contentor papikapi-api",
+          "run": "background",
+          "args": [
+            "container-stop",
+            "papikapi-api"
+          ]
+        },
+        {
+          "key": "container-restart:papikapi-api",
+          "label": "Reiniciar o contentor papikapi-api",
+          "run": "background",
+          "args": [
+            "container-restart",
+            "papikapi-api"
+          ]
+        },
+        {
+          "key": "container-log:papikapi-api",
+          "label": "Ver os registos do contentor papikapi-api",
+          "run": "terminal",
+          "args": [
+            "container-log",
+            "papikapi-api"
+          ]
+        },
+        {
+          "key": "container-start:ibid-website-db",
+          "label": "Arrancar o contentor ibid-website-db",
+          "run": "background",
+          "args": [
+            "container-start",
+            "ibid-website-db"
+          ]
+        },
+        {
+          "key": "container-stop:ibid-website-db",
+          "label": "Parar o contentor ibid-website-db",
+          "run": "background",
+          "args": [
+            "container-stop",
+            "ibid-website-db"
+          ]
+        },
+        {
+          "key": "container-restart:ibid-website-db",
+          "label": "Reiniciar o contentor ibid-website-db",
+          "run": "background",
+          "args": [
+            "container-restart",
+            "ibid-website-db"
+          ]
+        },
+        {
+          "key": "container-log:ibid-website-db",
+          "label": "Ver os registos do contentor ibid-website-db",
+          "run": "terminal",
+          "args": [
+            "container-log",
+            "ibid-website-db"
+          ]
+        },
+        {
+          "key": "container-start:ibid-website-api",
+          "label": "Arrancar o contentor ibid-website-api",
+          "run": "background",
+          "args": [
+            "container-start",
+            "ibid-website-api"
+          ]
+        },
+        {
+          "key": "container-stop:ibid-website-api",
+          "label": "Parar o contentor ibid-website-api",
+          "run": "background",
+          "args": [
+            "container-stop",
+            "ibid-website-api"
+          ]
+        },
+        {
+          "key": "container-restart:ibid-website-api",
+          "label": "Reiniciar o contentor ibid-website-api",
+          "run": "background",
+          "args": [
+            "container-restart",
+            "ibid-website-api"
+          ]
+        },
+        {
+          "key": "container-log:ibid-website-api",
+          "label": "Ver os registos do contentor ibid-website-api",
+          "run": "terminal",
+          "args": [
+            "container-log",
+            "ibid-website-api"
+          ]
+        },
+        {
+          "key": "compose-rebuild:ibid-ci-runner",
+          "label": "Reconstruir e recriar ibid-ci-runner",
+          "run": "terminal",
+          "args": [
+            "nx-run",
+            "ci-runner",
+            "docker:build",
+            "docker:up"
+          ]
+        },
+        {
+          "key": "compose-rebuild:papikapi-api",
+          "label": "Reconstruir e recriar papikapi-api",
+          "run": "terminal",
+          "args": [
+            "nx-run",
+            "papikapi-api",
+            "docker:build",
+            "docker:up"
+          ]
+        },
+        {
+          "key": "compose-rebuild:ibid-website",
+          "label": "Reconstruir e recriar ibid-website",
+          "run": "terminal",
+          "args": [
+            "nx-run",
+            "ibid-website-api",
+            "docker-build",
+            "docker-up"
+          ]
+        },
+        {
+          "key": "compose-up:papikapi-api",
+          "label": "Criar e arrancar papikapi-api",
+          "run": "terminal",
+          "args": [
+            "nx-run",
+            "papikapi-api",
+            "docker:up"
+          ]
+        },
+        {
+          "key": "compose-up:ibid-website",
+          "label": "Criar e arrancar ibid-website",
+          "run": "terminal",
+          "args": [
+            "nx-run",
+            "ibid-website-api",
+            "docker-up"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Storybook",
+      "panel": "storybook",
+      "actions": [
+        {
+          "key": "storybook-start:boilerplate",
+          "label": "Arrancar o Storybook de boilerplate",
+          "run": "background",
+          "args": [
+            "storybook-start",
+            "boilerplate"
+          ]
+        },
+        {
+          "key": "storybook-stop:boilerplate",
+          "label": "Parar o Storybook de boilerplate",
+          "run": "background",
+          "args": [
+            "storybook-stop",
+            "6006"
+          ]
+        },
+        {
+          "key": "storybook-start:oh-save-me",
+          "label": "Arrancar o Storybook de oh-save-me",
+          "run": "background",
+          "args": [
+            "storybook-start",
+            "oh-save-me"
+          ]
+        },
+        {
+          "key": "storybook-stop:oh-save-me",
+          "label": "Parar o Storybook de oh-save-me",
+          "run": "background",
+          "args": [
+            "storybook-stop",
+            "6007"
+          ]
+        },
+        {
+          "key": "storybook-start:papikapi",
+          "label": "Arrancar o Storybook de papikapi",
+          "run": "background",
+          "args": [
+            "storybook-start",
+            "papikapi"
+          ]
+        },
+        {
+          "key": "storybook-stop:papikapi",
+          "label": "Parar o Storybook de papikapi",
+          "run": "background",
+          "args": [
+            "storybook-stop",
+            "6008"
+          ]
+        },
+        {
+          "key": "open-storybook:oh-save-me",
+          "label": "Storybook (localhost:6007)",
+          "run": "open",
+          "args": [
+            "http://localhost:6007"
+          ]
+        },
+        {
+          "key": "open-storybook:papikapi",
+          "label": "Storybook (localhost:6008)",
+          "run": "open",
+          "args": [
+            "http://localhost:6008"
+          ]
+        },
+        {
+          "key": "open-storybook:online",
+          "label": "Storybook publicado",
+          "run": "open",
+          "args": [
+            "https://ibid-storybook.web.app"
           ]
         }
       ]

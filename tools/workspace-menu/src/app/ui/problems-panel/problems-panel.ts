@@ -22,6 +22,10 @@ export class ProblemsPanelComponent {
     () => this.problems().length + (this.staleSeconds() > 0 ? 1 : 0)
   );
 
+  protected readonly hasErrors = computed(() =>
+    this.problems().some((problem) => problem.level === 'error')
+  );
+
   protected resolve(problem: Problem): void {
     if (problem.action) {
       this.store.runAction(problem.action);

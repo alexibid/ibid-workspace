@@ -3,12 +3,13 @@ import { MenuStore } from '../../application/menu-store';
 import { PipelineRun, WorkspaceStatus } from '../../domain/workspace-status';
 import { COPY } from '../../i18n/copy';
 import { Button } from '../atoms/button';
+import { LocalServicesComponent } from '../local-services/local-services';
 
 const USD = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'USD' });
 
 @Component({
   selector: 'ibid-tools-status-overview',
-  imports: [Button],
+  imports: [Button, LocalServicesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './status-overview.html',
   styleUrl: './status-overview.scss',
@@ -35,6 +36,9 @@ export class StatusOverviewComponent {
     if (run.status !== 'completed') {
       return 'running';
     }
-    return run.conclusion === 'failure' ? 'failed' : 'done';
+    if (run.conclusion !== 'failure') {
+      return 'done';
+    }
+    return run.blocking ? 'failed' : 'warning';
   }
 }

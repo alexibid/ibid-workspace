@@ -28,6 +28,8 @@ pub struct Action {
 #[derive(Clone, Deserialize, Serialize)]
 pub struct ActionGroup {
   pub title: String,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub panel: Option<String>,
   pub actions: Vec<Action>,
 }
 

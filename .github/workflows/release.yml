@@ -30,6 +30,7 @@ jobs:
       has_android: ${{ steps.target.outputs.has_android }}
       has_desktop: ${{ steps.target.outputs.has_desktop }}
       has_hosting_target: ${{ steps.target.outputs.has_hosting_target }}
+      deploys_locally: ${{ steps.target.outputs.deploys_locally }}
       has_drive: ${{ steps.capabilities.outputs.has_drive }}
       has_hosting: ${{ steps.capabilities.outputs.has_hosting }}
     steps:
@@ -284,7 +285,7 @@ jobs:
     needs: [inspect, web]
     if: >-
       needs.inspect.outputs.has_web == 'true' && needs.inspect.outputs.has_hosting == 'true' &&
-      needs.inspect.outputs.has_hosting_target == 'true'
+      needs.inspect.outputs.has_hosting_target == 'true' && needs.inspect.outputs.deploys_locally != 'true'
     timeout-minutes: 20
     runs-on: [self-hosted, Linux, docker]
     env:
@@ -322,6 +323,19 @@ jobs:
           channelId: live
           projectId: ibid-32cbe
           target: ${{ env.PROJECT }}
+
+  local-deploy:
+    name: Deliver · Local deploy request
+    needs: [inspect, web]
+    if: needs.inspect.outputs.deploys_locally == 'true'
+    timeout-minutes: 5
+    runs-on: [self-hosted, macOS, ARM64]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ask the release machine to deploy with its local content
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: node tools/ci/request-local-deploy.mjs
 
   storybook:
     name: Deliver · Storybook
@@ -365,7 +379,7 @@ jobs:
 
   verified:
     name: Release verified
-    needs: [inspect, web, android, desktop, drive, hosting, storybook]
+    needs: [inspect, web, android, desktop, drive, hosting, local-deploy, storybook]
     if: always()
     timeout-minutes: 10
     runs-on: [self-hosted, Linux, docker]

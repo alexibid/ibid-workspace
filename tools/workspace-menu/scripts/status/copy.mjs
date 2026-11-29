@@ -13,4 +13,9 @@ export const COPY = {
     mac: 'Runner do Mac sem ligação ao GitHub',
   },
   buildFailed: (workflow) => `Falhou: ${workflow}`,
+  alertSeverities: { critical: 'Critical', high: 'High', moderate: 'Moderate', low: 'Low' },
+  alertsSummary: (alerts) =>
+    Object.entries(COPY.alertSeverities)
+      .map(([severity, label]) => `${alerts[severity]} ${label}`)
+      .join(' · '),
 };

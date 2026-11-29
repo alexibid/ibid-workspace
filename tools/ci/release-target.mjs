@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { platformsOf } from './platforms.mjs';
+import { deploysLocally, parseTag } from './release-tag.mjs';
 
 const tag = process.env['RELEASE_TAG'];
 if (!tag) throw new Error('RELEASE_TAG is not defined');
@@ -21,6 +22,7 @@ for (const line of [
   `has_android=${platforms.includes('android')}`,
   `has_desktop=${platforms.includes('desktop')}`,
   `has_hosting_target=${hasHostingTarget}`,
+  `deploys_locally=${deploysLocally(project)}`,
 ]) {
   console.log(line);
 }
@@ -28,10 +30,4 @@ for (const line of [
 function declaresHostingTarget(name) {
   const config = JSON.parse(readFileSync('firebase.json', 'utf8'));
   return [config.hosting ?? []].flat().some((site) => site.target === name);
-}
-
-function parseTag(value) {
-  const scoped = value.match(/^(?<project>.+)-v(?<version>\d+\.\d+\.\d+.*)$/);
-  if (scoped?.groups) return { project: scoped.groups.project, version: scoped.groups.version };
-  return { project: 'oh-save-me', version: value.replace(/^v/, '') };
 }

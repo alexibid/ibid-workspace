@@ -5,11 +5,19 @@
     border-color: var(--color-bad);
   }
 
+  &--warning {
+    border-color: var(--color-warn);
+  }
+
   &__summary {
     color: var(--color-bad);
 
     &--good {
       color: var(--color-good);
+    }
+
+    &--warning {
+      color: var(--color-warn);
     }
   }
 

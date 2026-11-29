@@ -1,5 +1,13 @@
-<section class="o-panel o-stack problems" [class.problems--failing]="count() > 0">
-  <h2 class="problems__summary" [class.problems__summary--good]="count() === 0">
+<section
+  class="o-panel o-stack problems"
+  [class.problems--failing]="hasErrors()"
+  [class.problems--warning]="count() > 0 && !hasErrors()"
+>
+  <h2
+    class="problems__summary"
+    [class.problems__summary--good]="count() === 0"
+    [class.problems__summary--warning]="count() > 0 && !hasErrors()"
+  >
     {{ count() === 0 ? '✔ ' + copy.allGood : copy.problemsCount(count()) }}
   </h2>
   @if (count() > 0) {

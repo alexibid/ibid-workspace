@@ -1,4 +1,13 @@
-import { RunnerId, RunnerState } from '../domain/workspace-status';
+import { DependabotAlerts, RunnerId, RunnerState } from '../domain/workspace-status';
+
+type AlertSeverity = Exclude<keyof DependabotAlerts, 'url'>;
+
+const ALERT_SEVERITIES: readonly (readonly [AlertSeverity, string])[] = [
+  ['critical', 'Critical'],
+  ['high', 'High'],
+  ['moderate', 'Moderate'],
+  ['low', 'Low'],
+];
 
 export const COPY = {
   brand: 'ibid workspace',
@@ -17,6 +26,7 @@ export const COPY = {
   sections: {
     runners: 'Runners',
     docker: 'Docker',
+    storybook: 'Storybook',
     pipeline: 'Pipeline',
     pullRequests: 'Pull requests',
     pods: 'Pods RunPod',
@@ -34,12 +44,38 @@ export const COPY = {
   } satisfies Record<RunnerState, string>,
   dockerOn: 'Ligado',
   dockerOff: 'Desligado',
+  serviceActions: {
+    start: 'Arrancar',
+    stop: 'Parar',
+    restart: 'Reiniciar',
+    logs: 'Registos',
+    rebuild: 'Reconstruir',
+    open: 'Abrir',
+  },
+  containerStates: {
+    running: 'A correr',
+    exited: 'Parado',
+    created: 'Criado, por arrancar',
+    restarting: 'A reiniciar',
+    paused: 'Em pausa',
+    dead: 'Avariado',
+    missing: 'Em falta',
+  } satisfies Record<string, string>,
+  healthStates: {
+    healthy: 'saudável',
+    unhealthy: 'com problemas',
+    starting: 'a arrancar',
+  } satisfies Record<string, string>,
+  storybookStates: { running: 'A correr', stopped: 'Parado' },
+  storybookPublished: 'Abrir o publicado',
   none: 'Nenhuma',
   noPods: 'Nenhum pod ligado',
   podsNotConfigured: 'Sem chave RunPod configurada',
   balance: (amount: string, spend: string) => `Saldo ${amount} · a gastar ${spend}/h`,
   merge: 'Merge (squash)',
   draft: 'rascunho',
+  alertsSummary: (alerts: DependabotAlerts) =>
+    ALERT_SEVERITIES.map(([severity, label]) => `${alerts[severity]} ${label}`).join(' · '),
   runStates: {
     success: 'passou',
     failure: 'falhou',

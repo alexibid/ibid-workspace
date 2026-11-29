@@ -10,6 +10,9 @@ export interface Runner {
 
 export interface Container {
   readonly name: string;
+  readonly project: string;
+  readonly service: string;
+  readonly fixAction: string;
   readonly exists: boolean;
   readonly running: boolean;
   readonly state: string;
@@ -21,9 +24,23 @@ export interface DockerStatus {
   readonly containers: readonly Container[];
 }
 
+export interface Storybook {
+  readonly project: string;
+  readonly port: number;
+  readonly running: boolean;
+}
+
 export interface FailedJob {
   readonly name: string;
   readonly step: string;
+  readonly url: string;
+}
+
+export interface DependabotAlerts {
+  readonly critical: number;
+  readonly high: number;
+  readonly moderate: number;
+  readonly low: number;
   readonly url: string;
 }
 
@@ -37,6 +54,8 @@ export interface PipelineRun {
   readonly url: string;
   readonly startedAt: string;
   readonly failedJob?: FailedJob;
+  readonly blocking: boolean;
+  readonly alerts?: DependabotAlerts;
 }
 
 export interface PullRequest {
@@ -79,6 +98,7 @@ export interface WorkspaceStatus {
   readonly pipeline: readonly PipelineRun[];
   readonly pullRequests: readonly PullRequest[];
   readonly pods: PodsSummary;
+  readonly storybooks: readonly Storybook[];
   readonly problems: readonly Problem[];
 }
 
@@ -96,6 +116,7 @@ export function isWorkspaceStatus(value: unknown): value is WorkspaceStatus {
     Array.isArray(value['runners']) &&
     Array.isArray(value['pipeline']) &&
     Array.isArray(value['pullRequests']) &&
+    Array.isArray(value['storybooks']) &&
     Array.isArray(value['problems'])
   );
 }

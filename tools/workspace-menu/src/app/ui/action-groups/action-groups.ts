@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MenuStore } from '../../application/menu-store';
 import { COPY } from '../../i18n/copy';
 import { EntryButton } from '../atoms/entry-button';
@@ -9,7 +9,7 @@ import { EntryButton } from '../atoms/entry-button';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="o-columns">
-      @for (group of store.catalog().groups; track group.title) {
+      @for (group of listedGroups(); track group.title) {
         <section class="o-panel o-stack">
           <h2>{{ group.title }}</h2>
           <ul class="action-list">
@@ -28,4 +28,7 @@ import { EntryButton } from '../atoms/entry-button';
 export class ActionGroupsComponent {
   protected readonly store = inject(MenuStore);
   protected readonly copy = COPY;
+  protected readonly listedGroups = computed(() =>
+    this.store.catalog().groups.filter((group) => !group.panel)
+  );
 }
