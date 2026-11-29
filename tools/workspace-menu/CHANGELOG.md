@@ -1,3 +1,9 @@
+## 0.1.2 (2026-11-29)
+
+### 🚀 Features
+
+- **workspace-menu:** add docker, storybook and dependabot status and fix runner restart (a72e0b8)
+
 ## 0.1.1 (2026-11-18)
 
 ### 🐛 Bug Fixes
