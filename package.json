@@ -158,7 +158,7 @@
     "rxjs": "~7.8.0",
     "three": "^0.185.1",
     "tslib": "^2.3.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "file:vendor/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "^2.9.7",
@@ -218,6 +218,7 @@
     "jsonc-eslint-parser": "^2.1.0",
     "ng-packagr": "~22.0.0",
     "nx": "23.2.1",
+    "parse5": "^8.1.1",
     "playwright": "^1.62.1",
     "polygon-clipping": "^0.15.7",
     "postcss": "^8.4.5",

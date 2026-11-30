@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { sharedToolPathspecsOf } from './build-inputs.mjs';
 import { deploysLocally, parseTag } from './release-tag.mjs';
 
 const WORKSPACE_ROOT = resolve(import.meta.dirname, '../..');
@@ -51,16 +52,21 @@ function refuseTreeThatDiffersFromTag(releaseTag, paths) {
 }
 
 function buildPathsOf(project) {
-  return [...LOCAL_DEPLOY.buildPaths, ...projectRootsOf(project)];
+  const graph = readProjectGraph();
+  const nodes = [...collectDependencies(graph, project)].map((name) => graph.nodes[name]);
+  return [
+    ...LOCAL_DEPLOY.buildPaths,
+    ...nodes.map((node) => node.data.root),
+    ...nodes.flatMap(sharedToolPathspecsOf),
+  ];
 }
 
-function projectRootsOf(project) {
+function readProjectGraph() {
   const folder = mkdtempSync(join(tmpdir(), 'deploy-local-'));
   try {
     const file = join(folder, 'graph.json');
     execFileSync('npx', ['nx', 'graph', `--file=${file}`], { cwd: WORKSPACE_ROOT, stdio: 'ignore' });
-    const { graph } = JSON.parse(readFileSync(file, 'utf8'));
-    return [...collectDependencies(graph, project)].map((name) => graph.nodes[name].data.root);
+    return JSON.parse(readFileSync(file, 'utf8')).graph;
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

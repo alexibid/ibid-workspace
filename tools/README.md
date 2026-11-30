@@ -17,6 +17,27 @@ What every project extends. What stays in `apps/*` is only what makes that produ
 | `husky/`      | Git hooks            | `pre-commit`, `commit-msg` and the hooks that reattach the submodules after checkout/merge                   |
 | `release/`    | Versioning           | The `commit-and-tag-version` preset                                                                          |
 
+## Shared build steps
+
+Steps that an app's `build` target runs on its own output. The code is generic; each app passes
+its own configuration module as the first argument, so a new app only writes that file and adds
+the tool folder to its `build` and `test` inputs.
+
+| Folder           | Command                                                                     | The app's configuration                                                                                                                           |
+| :--------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public-bundle/` | `check-public-bundle.mjs <config> <dist>`: fails when a forbidden path, code marker or package reaches the published build | `forbiddenPathSegments`, `forbiddenCodeMarkers`, `requiredCodeMarkers`, `forbiddenPackages`                                                        |
+| `static-css/`    | `build-static-css.mjs <config> <dist>/browser`, then `check-size.mjs <config> <dist>`: inlines the CSS each prerendered page paints first, defers the rest, and enforces the size budgets | `sharedBundle`, `pageBundles` (HTML marker to bundle), `media` (`mobile` and `desktop` queries), `viewports` (named `mobile` or `desktop`), `manifestId`, `budgets` |
+
+## Project build steps
+
+What only one product needs at build time lives in `projects/<project>/`, never inside the
+app. The app's `build` and `test` targets list `{workspaceRoot}/tools/projects/<project>/**/*` as
+an input, so the release and the local deploy check cover these files too.
+
+| Folder                    | Contains                                                                                                                                                        |
+| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects/ibid-website/`  | The `public-bundle` and `static-css` configuration modules, the content source resolver, the sitemap and `robots.txt` builder, and the service worker generator |
+
 ## Workspace automation
 
 Scripts nothing imports and no configuration extends. npm scripts, CI or a person run them.

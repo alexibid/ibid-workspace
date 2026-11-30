@@ -5,15 +5,6 @@
   ],
   "accepted": [
     {
-      "package": "xlsx",
-      "advisories": [
-        1108110,
-        1108111
-      ],
-      "reason": "SheetJS stopped publishing to the npm registry, so no registry version fixes these. The parser only reads spreadsheets the user picks themselves, never remote input. Getting out means the SheetJS CDN tarball or a different reader.",
-      "reviewBy": "2026-12-31"
-    },
-    {
       "package": "smol-toml",
       "advisories": [
         1193945,

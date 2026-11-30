@@ -3,6 +3,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { sharedToolPathspecsOf } from './build-inputs.mjs';
 import { LOG_FORMAT, parseCommits, renderChangelogEntry, resolveSpecifier } from './conventional-commits.mjs';
 
 const RELEASE_BRANCH = 'main';
@@ -147,18 +148,22 @@ function pushTagsSeparatelyToTriggerRelease(root, names) {
 }
 
 function readOwnCommits(project) {
-  const since = lastVersionTag(project);
-  const range = since ? [`${since}..HEAD`] : [];
-  const args = isSubmodule(project)
-    ? ['-C', project.root, 'log', LOG_FORMAT, ...range]
-    : ['log', LOG_FORMAT, ...range, '--', project.root];
+  const containerTagPattern = `${project.name}-v*`;
+  if (!isSubmodule(project)) return readCommitsSince('.', containerTagPattern, [project.root, ...project.sharedTools]);
 
-  return parseCommits(runSilent('git', args));
+  const hasSharedTools = project.sharedTools.length > 0;
+  const sharedCommits = hasSharedTools ? readCommitsSince('.', containerTagPattern, project.sharedTools) : [];
+  return [...readCommitsSince(project.root, 'v*', []), ...sharedCommits];
 }
 
-function lastVersionTag(project) {
-  const [root, pattern] = isSubmodule(project) ? [project.root, 'v*'] : ['.', `${project.name}-v*`];
+function readCommitsSince(root, tagPattern, paths) {
+  const since = lastVersionTag(root, tagPattern);
+  const range = since ? [`${since}..HEAD`] : [];
+  const pathspecs = paths.length > 0 ? ['--', ...paths] : [];
+  return parseCommits(runSilent('git', ['-C', root, 'log', LOG_FORMAT, ...range, ...pathspecs]));
+}
 
+function lastVersionTag(root, pattern) {
   try {
     return runSilent('git', ['-C', root, 'describe', '--tags', '--abbrev=0', '--match', pattern]).trim();
   } catch {
@@ -204,7 +209,7 @@ function readReleasableProjects() {
     runSilent('npx', ['nx', 'graph', `--file=${file}`]);
     const { nodes } = JSON.parse(readFileSync(file, 'utf8')).graph;
     return Object.values(nodes)
-      .map((node) => ({ name: node.name, root: node.data.root }))
+      .map((node) => ({ name: node.name, root: node.data.root, sharedTools: sharedToolPathspecsOf(node) }))
       .filter(
         (project) =>
           existsSync(join(project.root, 'package.json')) &&
