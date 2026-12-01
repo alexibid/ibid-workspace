@@ -6,6 +6,8 @@ const DYNAMIC_IMPORT = /import\(\s*["'`]\.\/([\w.-]+\.js)["'`]\s*\)/g;
 const STATIC_IMPORT = /(?:from|import)\s*["']\.\/([\w.-]+\.js)["']/g;
 const EXPORTED_NAME = /export\{[\w$]+ as ([A-Z]\w*)\};?\s*$/;
 const PRELOAD_LINK = /<link rel="modulepreload" href="\/?([\w.-]+\.js)">/g;
+const MODULE_SCRIPT = /<script src="[\w./-]+\.js" type="module"/g;
+const LOW_PRIORITY = 'fetchpriority="low"';
 
 function capturesOf(content, pattern) {
   return [...content.matchAll(pattern)].map((match) => match[1]);
@@ -28,14 +30,22 @@ export async function readRouteChunks(browserDir) {
   return { entry, routes: routes.filter((chunk) => chunk.name) };
 }
 
-// A page preloads the entry script and the code of the component it renders, never that of another route:
-// anything the browser would only discover by running a script lengthens the critical request chain.
+function withLowPriority(markup) {
+  return `${markup} ${LOW_PRIORITY}`;
+}
+
 export function routePreloadsOf(html, { entry, routes }) {
   const rendered = routes.filter((route) => html.includes(elementOf(route.name)));
   const needed = new Set([entry, ...rendered.flatMap((route) => [route.path, ...route.imports])]);
   const unrendered = new Set(routes.filter((route) => !rendered.includes(route)).map((route) => route.path));
-  const body = html.replace(PRELOAD_LINK, (link, path) => (unrendered.has(path) && !needed.has(path) ? '' : link));
-  const present = new Set(capturesOf(body, PRELOAD_LINK));
-  const links = [...needed].filter((path) => !present.has(path)).map((path) => `<link rel="modulepreload" href="${path}">`);
+  const present = new Set(capturesOf(html, PRELOAD_LINK));
+  const body = html
+    .replace(PRELOAD_LINK, (link, path) =>
+      unrendered.has(path) && !needed.has(path) ? '' : `${withLowPriority(link.slice(0, -1))}>`
+    )
+    .replace(MODULE_SCRIPT, withLowPriority);
+  const links = [...needed]
+    .filter((path) => !present.has(path))
+    .map((path) => `${withLowPriority(`<link rel="modulepreload" href="${path}"`)}>`);
   return { body, links: links.join('') };
 }

@@ -91,6 +91,12 @@ jobs:
           NX_BASE: ${{ steps.shas.outputs.base }}
           NX_HEAD: ${{ steps.shas.outputs.head }}
         run: npx nx ${{ steps.scope.outputs.nx }} -t build --parallel=3
+
+      - name: SEO check of the built pages
+        env:
+          NX_BASE: ${{ steps.shas.outputs.base }}
+          NX_HEAD: ${{ steps.shas.outputs.head }}
+        run: npx nx ${{ steps.scope.outputs.nx }} -t seo-check
     outputs:
       projects: ${{ steps.affected.outputs.projects }}
       e2e_apps: ${{ steps.affected.outputs.e2e_apps }}

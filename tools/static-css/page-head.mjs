@@ -1,17 +1,20 @@
-// The split files apply in one go: a base file that applies before its desktop file overrides the inline desktop rules.
-const APPLY_TOGETHER_SCRIPT = `<script>function applyStyles(link){link.onload=link.onerror=null;link.dataset.ready='';var links=[].filter.call(document.querySelectorAll('link[rel=preload][data-stylesheet]'),function(file){return !file.media||matchMedia(file.media).matches});if(links.every(function(file){return 'ready' in file.dataset}))links.forEach(function(file){file.rel='stylesheet'})}</script>`;
+const APPLY_TOGETHER_SCRIPT = `<script>function applyStyles(link){link.onload=link.onerror=null;link.dataset.ready='';var links=[].slice.call(document.querySelectorAll('link[data-stylesheet][media=print]'));if(links.filter(function(file){return !file.dataset.media||matchMedia(file.dataset.media).matches}).every(function(file){return 'ready' in file.dataset}))links.forEach(function(file){file.media=file.dataset.media||'all'})}</script>`;
 
 function mediaAttribute(file) {
   return file.media ? ` media="${file.media}"` : '';
 }
 
 function preloadLink(file) {
-  return `<link rel="preload" href="/${file.path}" as="style"${mediaAttribute(file)} onload="applyStyles(this)" onerror="applyStyles(this)" data-stylesheet="${file.bundle}">`;
+  const media = file.media ? ` data-media="${file.media}"` : '';
+  return `<link rel="stylesheet" href="/${file.path}" media="print"${media} onload="applyStyles(this)" onerror="applyStyles(this)" data-stylesheet>`;
 }
 
 function imagePreloadLink(image) {
   const type = image.type ? ` type="${image.type}"` : '';
-  return `<link rel="preload" as="image" href="${image.href}"${type}${mediaAttribute(image)} fetchpriority="high">`;
+  const target = image.srcset
+    ? `imagesrcset="${image.srcset}"${image.sizes ? ` imagesizes="${image.sizes}"` : ''}`
+    : `href="${image.href}"`;
+  return `<link rel="preload" as="image" ${target}${type}${mediaAttribute(image)} fetchpriority="high">`;
 }
 
 function fontPreloadLink(font) {

@@ -8,7 +8,7 @@ import {
   lcpImagePathsOf, probeUnitsOf, visibleImagePathsOf
 } from './critical-selection.mjs';
 import { openFoldBrowser } from './fold-measure.mjs';
-import { foldEndOffset, lazyLoadOffscreenImages, lcpPreloadsOf, prioritizeImages } from './html-paths.mjs';
+import { foldEndOffset, lazyLoadOffscreenImages, lcpPreloadsOf, prioritizeImages, priorityImagePathsOf } from './html-paths.mjs';
 import { buildHeadMarkup, injectHead, manifestOf, stylesheetFiles } from './page-head.mjs';
 import { readRouteChunks, routePreloadsOf } from './route-preloads.mjs';
 import { REPORT_FILE, STATIC_CSS_CONFIG_KEYS } from './static-css-config.mjs';
@@ -72,20 +72,21 @@ function criticalCssOf(bundles, page) {
 }
 
 async function writePage(browserDir, context, page) {
+  const priorityImages = priorityImagePathsOf(page.html, page.lcpImages, context.config.priorityImageClass);
   const markup = buildHeadMarkup({
     criticalCss: criticalCssOf(context.bundles, page),
     files: stylesheetFiles(context.bundleFiles, page.bundles),
     fonts: page.fonts,
-    images: lcpPreloadsOf(page.html, page.lcpImages, context.config.media.mobile)
+    images: lcpPreloadsOf(page.html, priorityImages, context.config.media.mobile)
   });
-  const prepared = lazyLoadOffscreenImages(prioritizeImages(page.html, page.lcpImages), page.visibleImages);
+  const prepared = lazyLoadOffscreenImages(prioritizeImages(page.html, priorityImages), page.visibleImages);
   const scripts = routePreloadsOf(prepared, context.routeChunks);
   const html = injectHead(scripts.body, { markup, manifest: context.manifest, trailing: scripts.links });
   await writeFile(join(browserDir, page.file), html);
   return {
     file: page.file, bundles: page.bundles, foldEnd: foldEndOffset(html, page.fold),
     trailingEnd: foldEndOffset(html, { leaves: page.fold.trailingLeaves, containers: [] }),
-    lcpImages: page.lcpImages.length, fonts: page.fonts
+    lcpImages: priorityImages.length, fonts: page.fonts
   };
 }
 

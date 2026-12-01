@@ -64,21 +64,43 @@ function sourcesOf(image) {
 
 function imagePreloadsOf(image, mobileMedia) {
   const sources = sourcesOf(image);
-  const preloads = sources.map((source) => ({ href: source.srcset, type: source.type, media: source.media }));
+  const preloads = sources.map(({ srcset, sizes, type, media }) => ({ srcset, sizes, type, media }));
   if (sources.some((source) => !source.media)) return preloads;
-  const fallbackMedia = sources.length > 0 ? mobileMedia : '';
-  return [...preloads, { href: attributesOf(image).src, media: fallbackMedia }];
+  const { src, srcset, sizes } = attributesOf(image);
+  const media = sources.length > 0 ? mobileMedia : '';
+  return [...preloads, srcset ? { srcset, sizes, media } : { href: src, media }];
+}
+
+function hasClass(node, name) {
+  return (attributesOf(node).class ?? '').split(/\s+/).includes(name);
+}
+
+function compareDocumentOrder(first, second) {
+  return first.join('.').localeCompare(second.join('.'), 'en', { numeric: true });
+}
+
+export function priorityImagePathsOf(html, paths, className) {
+  return [...paths]
+    .sort(compareDocumentOrder)
+    .filter((path) => locateElements(html, [path]).some((node) => hasClass(node, className)))
+    .slice(0, 1);
+}
+
+function responsivePreloadOf(image) {
+  const { srcset, sizes } = attributesOf(image);
+  const isShared = Boolean(srcset) && sourcesOf(image).every((source) => source.srcset === srcset && source.sizes === sizes);
+  return isShared ? [{ srcset, sizes }] : undefined;
 }
 
 export function lcpPreloadsOf(html, paths, mobileMedia) {
   return locateElements(html, paths)
     .filter((node) => node.tagName === 'img')
-    .flatMap((image) => imagePreloadsOf(image, mobileMedia));
+    .flatMap((image) => responsivePreloadOf(image) ?? imagePreloadsOf(image, mobileMedia));
 }
 
 function prioritizedStartTag(tag) {
   const withoutHints = tag.replace(/\s(?:loading|fetchpriority|decoding)="[^"]*"/g, '');
-  return withoutHints.replace(/^<img/, '<img fetchpriority="high" decoding="sync"');
+  return withoutHints.replace(/^<img/, '<img decoding="sync"');
 }
 
 export function prioritizeImages(html, paths) {
