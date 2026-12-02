@@ -75,12 +75,29 @@
       "reviewBy": "2026-12-31"
     },
     {
-      "package": "picomatch",
+      "package": "http-proxy-middleware",
       "advisories": [
-        1247710
+        1251029,
+        1251037
       ],
-      "reason": "GHSA-fc5q-39xc-vjpf (ReDoS through repeated extglobs) covers every published version up to 4.0.7, the latest, so no registry version fixes it. Reached only through dev and build tooling (Nx, Jest, Vitest, Storybook, Angular CLI), never through production dependencies, and the globs it parses come from this repository's own configuration, not from outside input.",
-      "reviewBy": "2026-12-01"
+      "reason": "Dev/build tooling only: pinned at 4.2.0 by @angular-devkit/build-angular@22.2.8 (via devDependencies ~22.2.8) for the local webpack dev server, never shipped in production bundles. Fixing requires upgrading @angular-devkit/build-angular to 22.3.0 across the coordinated @angular/* toolchain.",
+      "reviewBy": "2026-12-31"
+    },
+    {
+      "package": "tar",
+      "advisories": [
+        1251052
+      ],
+      "reason": "Dev/CLI tooling only: resolved at 7.5.24 via @capacitor/cli@8.6.3 (^7.5.3), never bundled in production apps. Fixing requires a major bump to tar@8.x / @capacitor/cli@9.x.",
+      "reviewBy": "2026-12-31"
+    },
+    {
+      "package": "ws",
+      "advisories": [
+        1251030
+      ],
+      "reason": "Transitive dependency pinned at 8.22.0 by rxdb@17.6.0 (latest 17.x; npm audit fix suggests a breaking downgrade to rxdb@12.7.16). rxdb is used only as a client-side local document store (Dexie/IndexedDB in browser/Capacitor, memory in tests), never as a Node.js WebSocket server, so server-side automatic pong memory exhaustion is not reachable.",
+      "reviewBy": "2026-12-31"
     }
   ]
 }
