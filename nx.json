@@ -74,11 +74,19 @@
       "cache": true,
       "inputs": [
         "default",
-        "^production"
+        "^production",
+        "{workspaceRoot}/tools/vitest/**/*",
+        "{projectRoot}/vitest.config.*"
       ],
       "options": {
+        "watch": false,
+        "isolate": true,
+        "browsers": [
+          "chromium"
+        ],
+        "runnerConfig": "tools/vitest/browser.config.mts",
         "setupFiles": [
-          "tools/vitest/forbid-network.ts",
+          "tools/vitest/forbid-network.browser.ts",
           "tools/vitest/mock-icon-assets.ts"
         ]
       }
@@ -129,18 +137,32 @@
         }
       }
     },
+    "@nx/vitest": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/tools/vitest/**/*",
+        "{projectRoot}/vitest.config.*"
+      ]
+    },
     "@angular/build:unit-test": {
       "cache": true,
       "inputs": [
         "default",
-        "^production"
+        "^production",
+        "{workspaceRoot}/tools/vitest/**/*",
+        "{projectRoot}/vitest.config.*"
       ],
       "options": {
         "watch": false,
         "isolate": true,
-        "runnerConfig": "tools/vitest/runner.config.mts",
+        "browsers": [
+          "chromium"
+        ],
+        "runnerConfig": "tools/vitest/browser.config.mts",
         "setupFiles": [
-          "tools/vitest/forbid-network.ts",
+          "tools/vitest/forbid-network.browser.ts",
           "tools/vitest/mock-icon-assets.ts"
         ]
       }

@@ -77,14 +77,20 @@ jobs:
           NX_HEAD: ${{ steps.shas.outputs.head }}
         run: npx nx ${{ steps.scope.outputs.nx }} -t typecheck --parallel=3
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install the browser for unit tests and critical CSS
+        run: npx playwright install chromium
+
       - name: Unit tests
         env:
           NX_BASE: ${{ steps.shas.outputs.base }}
           NX_HEAD: ${{ steps.shas.outputs.head }}
         run: npx nx ${{ steps.scope.outputs.nx }} -t test --parallel=3
-
-      - name: Install the browser that measures critical CSS
-        run: npx playwright install chromium
 
       - name: Build
         env:
