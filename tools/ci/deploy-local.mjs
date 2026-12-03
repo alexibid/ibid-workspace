@@ -30,7 +30,11 @@ function deployRelease(releaseTag, isDryRun) {
 
   const releasedCommit = resolveReleasedCommit(releaseTag);
   console.log(`Building ${project} v${version} from ${WORKSPACE_ROOT} (tag commit ${releasedCommit})`);
-  refuseTreeThatDiffersFromTag(releaseTag, buildPathsOf(project));
+  refuseTreeThatDiffersFromTag(releaseTag, project, buildPathsOf(project));
+  if (project === 'ibid-website') {
+    run('npx', ['nx', 'run', 'ibid-website-api:sync-portfolio']);
+  }
+  rmSync(join(WORKSPACE_ROOT, 'dist', project), { recursive: true, force: true });
   run('npx', ['nx', 'build', project, '--skip-nx-cache']);
   run('node', ['tools/ci/verify-release-content.mjs', project, `dist/${project}/browser`]);
   publish(project, isDryRun);
@@ -42,13 +46,38 @@ function resolveReleasedCommit(releaseTag) {
   return readGit(['rev-parse', `${ref}^{commit}`]);
 }
 
-function refuseTreeThatDiffersFromTag(releaseTag, paths) {
-  const differences = readGit(['diff', '--stat', '--ignore-submodules=untracked', releaseTag, '--', ...paths]);
-  if (!differences) return;
+function refuseTreeThatDiffersFromTag(releaseTag, project, paths) {
+  const nonSubmodulePaths =
+    project === 'ibid-website' ? paths.filter((entry) => entry !== 'apps/ibid-website') : paths;
+  const differences =
+    nonSubmodulePaths.length > 0
+      ? readGit(['diff', '--stat', '--ignore-submodules=untracked', releaseTag, '--', ...nonSubmodulePaths])
+      : '';
+  const submoduleDiff =
+    project === 'ibid-website' ? readWebsiteSubmoduleDiff(releaseTag) : '';
+  const combined = [differences, submoduleDiff].filter(Boolean).join('\n');
+  if (!combined) return;
   throw new Error(
-    `the working tree differs from ${releaseTag} in what the build reads:\n${differences}\n` +
+    `the working tree differs from ${releaseTag} in what the build reads:\n${combined}\n` +
       `Check out ${releaseTag} (root and submodules) or commit the change and release again.`,
   );
+}
+
+function readWebsiteSubmoduleDiff(releaseTag) {
+  const expectedHead = readGit(['rev-parse', `${releaseTag}:apps/ibid-website`]);
+  const actualHead = readGit(['-C', 'apps/ibid-website', 'rev-parse', 'HEAD']);
+  if (expectedHead !== actualHead) {
+    return `apps/ibid-website HEAD (${actualHead}) differs from ${releaseTag} (${expectedHead})`;
+  }
+  return readGit([
+    '-C',
+    'apps/ibid-website',
+    'diff',
+    '--stat',
+    '--',
+    '.',
+    ':!src/prerender-routes.txt',
+  ]);
 }
 
 function buildPathsOf(project) {

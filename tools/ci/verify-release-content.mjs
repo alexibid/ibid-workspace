@@ -36,10 +36,22 @@ if (missing.length > 0) {
 
 const mockManifest = MOCK_MANIFESTS[project];
 
-if (mockManifest && isMockManifest(join(bundleDirectory, mockManifest))) {
-  console.error(`::error::${project} bundle in ${bundleDirectory} was built from mock content`);
-  console.error(`${project} mock content exists only for CI builds and journeys; refusing to deploy it.`);
-  process.exit(1);
+if (mockManifest) {
+  const manifest = JSON.parse(readFileSync(join(bundleDirectory, mockManifest), 'utf8'));
+  if (manifest?.contentSource === 'mock') {
+    console.error(`::error::${project} bundle in ${bundleDirectory} was built from mock content`);
+    console.error(`${project} mock content exists only for CI builds and journeys; refusing to deploy it.`);
+    process.exit(1);
+  }
+  if (project === 'ibid-website') {
+    const stalePages = findStalePageFiles(join(bundleDirectory, 'pages'), manifest);
+    if (stalePages.length > 0) {
+      for (const file of stalePages) {
+        console.error(`::error::${project} bundle contains unpublished page file ${file}`);
+      }
+      process.exit(1);
+    }
+  }
 }
 
 console.log(`${project} bundle in ${bundleDirectory} carries every required content path.`);
@@ -57,7 +69,12 @@ function hasAnyFile(directory) {
   );
 }
 
-function isMockManifest(path) {
-  const manifest = JSON.parse(readFileSync(path, 'utf8'));
-  return manifest?.contentSource === 'mock';
+function findStalePageFiles(pagesDir, manifest) {
+  const expected = new Set(
+    (manifest?.pages ?? []).map((page) => join(pagesDir, page.lang, `${page.id}.html`)),
+  );
+  return readdirSync(pagesDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((filePath) => !expected.has(filePath));
 }
