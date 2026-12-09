@@ -27,6 +27,7 @@ Thumbs.db
 .nx/
 .angular
 vitest.config.*.timestamp*
+.vitest-attachments/
 
 .env
 .env.production
