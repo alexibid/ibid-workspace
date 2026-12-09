@@ -81,6 +81,7 @@
       "options": {
         "watch": false,
         "isolate": true,
+        "headless": true,
         "browsers": [
           "chromium"
         ],
@@ -157,6 +158,7 @@
       "options": {
         "watch": false,
         "isolate": true,
+        "headless": true,
         "browsers": [
           "chromium"
         ],
