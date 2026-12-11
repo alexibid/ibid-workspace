@@ -132,7 +132,7 @@
           "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
         },
         {
-          "regex": "^/(?:pages/.*|index\\.csr\\.html|500-fatal\\.html|.*\\.(?:json|txt|xml|webmanifest|pdf))$",
+          "regex": "^/(?:pages/.*|index\\.csr\\.html|500-fatal\\.html|.*\\.(?:json|webmanifest|pdf)|.+/.+\\.(?:txt|xml))$",
           "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
         },
         {
