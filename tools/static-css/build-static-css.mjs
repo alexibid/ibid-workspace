@@ -90,12 +90,13 @@ async function writePage(browserDir, context, page) {
   };
 }
 
-async function writeCsrIndex(browserDir, context) {
+async function writeCsrIndex(browserDir, context, pages) {
   const path = join(browserDir, CSR_INDEX);
   const sharedBundle = context.config.sharedBundle;
   const files = stylesheetFiles(context.bundleFiles, [sharedBundle]);
   const shared = context.bundles[sharedBundle];
-  const criticalCss = serializeUnits(shared, new Set(fontFaceIdsOf(shared.units)));
+  const criticalIds = new Set([...fontFaceIdsOf(shared.units), ...inlinedEverywhereIds(pages)]);
+  const criticalCss = serializeUnits(shared, criticalIds);
   const markup = buildHeadMarkup({ criticalCss, files, fonts: [], images: [] });
   const html = injectHead(await readFile(path, 'utf8'), { markup, manifest: context.manifest });
   await writeFile(path, html);
@@ -133,7 +134,7 @@ async function main() {
   const context = { ...measureContext, bundleFiles, routeChunks, manifest: manifestOf(bundleFiles, config) };
   const report = [];
   for (const page of pages) report.push(await writePage(browserDir, context, page));
-  await writeCsrIndex(browserDir, context);
+  await writeCsrIndex(browserDir, context, pages);
   await writeFile(join(dirname(browserDir), REPORT_FILE), JSON.stringify({ pages: report, bundleFiles }, null, 2));
 }
 

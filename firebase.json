@@ -144,6 +144,9 @@
           "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
         }
       ],
+      "redirects": [
+        { "source": "/fr/coordonnees", "destination": "/fr/contact", "type": 301 }
+      ],
       "rewrites": [
         {
           "source": "/api/v1/contact",
