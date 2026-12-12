@@ -138,8 +138,8 @@ jobs:
         with:
           nx-cache-key: ci
 
-      - name: Install the browser
-        run: npx playwright install chromium
+      - name: Install the browsers
+        run: npx playwright install chromium webkit
 
       - name: Run every affected journey
         env:

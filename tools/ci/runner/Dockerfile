@@ -15,7 +15,7 @@ RUN apt-get update \
     > /etc/apt/sources.list.d/github-cli.list \
   && apt-get update \
   && apt-get install -y --no-install-recommends gh \
-  && npx -y "playwright@${PLAYWRIGHT_VERSION}" install-deps chromium \
+  && npx -y "playwright@${PLAYWRIGHT_VERSION}" install-deps chromium webkit \
   && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /runner-state /home/runner/_work /home/runner/.cache \

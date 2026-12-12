@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { chromium, webkit } from 'playwright';
 
 const apps = JSON.parse(process.env['APPS'] ?? '[]');
 
@@ -8,6 +9,11 @@ if (apps.length === 0) {
   console.log('No affected app carries a journey suite.');
   process.exit(0);
 }
+
+await verifyBrowsers([
+  ['chromium', chromium],
+  ['webkit', webkit],
+]);
 
 const failures = apps
   .flatMap((app) => [
@@ -23,6 +29,35 @@ if (failures.length === 0) {
 
 console.error(`\nFailed: ${failures.join(', ')}`);
 process.exit(1);
+
+async function verifyBrowsers(browsers) {
+  const missing = [];
+
+  for (const [name, browserType] of browsers) {
+    const executable = browserType.executablePath();
+    if (!existsSync(executable)) {
+      missing.push(`${name} executable not found at ${executable}`);
+      continue;
+    }
+
+    try {
+      const browser = await browserType.launch({ headless: true });
+      await browser.close();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      missing.push(`${name} failed to launch: ${message}`);
+    }
+  }
+
+  if (missing.length > 0) {
+    console.error(
+      `Playwright browser preflight failed:\n- ${missing.join('\n- ')}\nRun "npx playwright install chromium webkit" (and "npx playwright install-deps chromium webkit" on Linux).`
+    );
+    process.exit(1);
+  }
+
+  console.log('Playwright browser preflight passed (chromium, webkit).');
+}
 
 function hasTarget(app, target) {
   const manifestPath = join('apps', app, 'project.json');
