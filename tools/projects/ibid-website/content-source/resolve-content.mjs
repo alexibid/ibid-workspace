@@ -6,7 +6,7 @@ const APP_ROOT = resolve(import.meta.dirname, '../../../../apps/ibid-website');
 const REAL_MANIFEST = join(APP_ROOT, 'public/pages/routes.json');
 const REAL_ROUTES = join(APP_ROOT, 'src/prerender-routes.txt');
 const MOCK_ROOT = join(APP_ROOT, 'src/mocks/content');
-const RESOLVED_ROOT = join(APP_ROOT, 'tmp/content');
+const RESOLVED_ROOT = join(APP_ROOT, '../../dist/ibid-website-content');
 
 async function useRealContent() {
   await cp(REAL_ROUTES, join(RESOLVED_ROOT, 'prerender-routes.txt'));

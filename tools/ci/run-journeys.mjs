@@ -68,6 +68,10 @@ function hasTarget(app, target) {
 
 function runTarget(target, app) {
   console.log(`\n──── ${target} · ${app} ────`);
-  const result = spawnSync('npx', ['nx', target, app], { stdio: 'inherit' });
+  const env = { ...process.env };
+  if (env['FORCE_COLOR'] && env['NO_COLOR']) {
+    delete env['NO_COLOR'];
+  }
+  const result = spawnSync('npx', ['nx', target, app], { stdio: 'inherit', env });
   return result.status === 0 ? null : `${target}:${app}`;
 }

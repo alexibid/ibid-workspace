@@ -1,3 +1,4 @@
+import { basename, resolve } from 'node:path';
 import { devices, type PlaywrightTestConfig } from '@playwright/test';
 
 export const DEVICE_PROJECTS: PlaywrightTestConfig['projects'] = [
@@ -16,6 +17,7 @@ export const DEVICE_PROJECTS: PlaywrightTestConfig['projects'] = [
 ];
 
 const isCI = !!process.env['CI'];
+const project = process.env['NX_TASK_TARGET_PROJECT'] ?? basename(process.cwd());
 
 const budget = {
   test: isCI ? 90 * 1000 : 30 * 1000,
@@ -36,7 +38,7 @@ export const basePlaywrightConfig: PlaywrightTestConfig = {
   retries: isCI ? 2 : 0,
   workers: 1,
   reporter: isCI ? [['list'], ['github']] : 'list',
-  outputDir: '.playwright-artifacts/',
+  outputDir: resolve(__dirname, '../../test-results', project, 'playwright'),
   projects: DEVICE_PROJECTS,
   use: {
     actionTimeout: budget.action,

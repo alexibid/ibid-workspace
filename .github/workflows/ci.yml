@@ -150,9 +150,7 @@ jobs:
         if: failure()
         with:
           name: journeys
-          path: |
-            apps/*/.playwright-artifacts
-            test-results
+          path: test-results
           include-hidden-files: true
           if-no-files-found: ignore
 
