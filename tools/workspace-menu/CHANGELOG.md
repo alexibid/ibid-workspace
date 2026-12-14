@@ -1,3 +1,9 @@
+## 0.2.1 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **workspace:** add a free port helper for e2e and update submodules (186a1c5)
+
 ## 0.1.2 (2026-11-29)
 
 ### 🚀 Features
