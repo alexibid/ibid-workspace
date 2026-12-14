@@ -1,0 +1,21 @@
+{
+  "name": "ci-versioning",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "tags": ["type:tool", "scope:ci"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*",
+        "{workspaceRoot}/tools/ci/conventional-commits.mjs",
+        "{workspaceRoot}/nx.json",
+        { "externalDependencies": ["nx", "vitest"] }
+      ],
+      "options": {
+        "command": "vitest run --config tools/ci/versioning/vitest.node.config.mts"
+      }
+    }
+  }
+}
