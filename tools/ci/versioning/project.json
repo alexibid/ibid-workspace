@@ -10,6 +10,9 @@
       "inputs": [
         "{projectRoot}/**/*",
         "{workspaceRoot}/tools/ci/conventional-commits.mjs",
+        "{workspaceRoot}/tools/ci/release.mjs",
+        "{workspaceRoot}/tools/ci/release-git.mjs",
+        "{workspaceRoot}/tools/ci/build-inputs.mjs",
         "{workspaceRoot}/nx.json",
         { "externalDependencies": ["nx", "vitest"] }
       ],

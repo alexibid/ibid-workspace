@@ -21,6 +21,7 @@ import { applyVersions } from './versioning/apply-versions.mjs';
 
 const RELEASE_BRANCH = 'main';
 const RELEASE_FILES = ['package.json', 'CHANGELOG.md'];
+const LOCK_FILE = 'package-lock.json';
 
 const isDryRun = process.argv.includes('--dry-run');
 
@@ -97,10 +98,7 @@ function publishContainer(released) {
   console.log(`\n▶ container · recording ${released.length} project(s)`);
 
   attachToReleaseBranch('.');
-  stage(
-    '.',
-    released.map((project) => project.root),
-  );
+  stage('.', [...released.map((project) => project.root), LOCK_FILE]);
   commit('.', `chore(release): ${released.map(describe).join(', ')}`);
 
   const names = [];
