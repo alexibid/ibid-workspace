@@ -325,17 +325,47 @@ jobs:
           target: ${{ env.PROJECT }}
 
   local-deploy:
-    name: Deliver · Local deploy request
+    name: Deliver · Local deploy
     needs: [inspect, web]
     if: needs.inspect.outputs.deploys_locally == 'true'
-    timeout-minutes: 5
+    timeout-minutes: 15
     runs-on: [self-hosted, macOS, ARM64]
     steps:
+      - name: Clear persisted submodule update mode
+        run: |
+          if [ -d .git ]; then
+            for key in $(git config --local --name-only --get-regexp '^submodule\..*\.update$' 2>/dev/null || true); do
+              git config --local --unset-all "$key" || true
+            done
+          fi
+
       - uses: actions/checkout@v5
-      - name: Ask the release machine to deploy with its local content
+        with:
+          submodules: recursive
+          ref: ${{ inputs.tag || github.ref_name }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Discard what earlier jobs left in the submodules
+        run: git submodule foreach --recursive 'git reset --hard --quiet && git clean -ffdx --quiet'
+
+      - name: Refuse to run against empty or dirty submodules
+        run: node tools/ci/verify-submodules.mjs --clean
+
+      - uses: ./.github/actions/setup-workspace
+        with:
+          nx-cache-key: release
+
+      - name: Deploy with local content from the release machine
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-        run: node tools/ci/request-local-deploy.mjs
+          LOCAL_CONTENT_WORKSPACE: ${{ vars.LOCAL_CONTENT_WORKSPACE || '/Users/alexsantos/Projects/ibid-workspace' }}
+        run: |
+          export PATH="$PATH:/Users/alexsantos/.n/bin:/opt/homebrew/bin"
+          node tools/ci/deploy-local.mjs "$RELEASE_TAG"
+
+      - name: Stop the release and say what was delivered
+        if: failure()
+        uses: ./.github/actions/stop-release
 
   storybook:
     name: Deliver · Storybook

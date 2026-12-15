@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -7,6 +7,9 @@ import { sharedToolPathspecsOf } from './build-inputs.mjs';
 import { deploysLocally, parseTag } from './release-tag.mjs';
 
 const WORKSPACE_ROOT = resolve(import.meta.dirname, '../..');
+const CONTENT_ROOT = process.env['LOCAL_CONTENT_WORKSPACE']
+  ? resolve(process.env['LOCAL_CONTENT_WORKSPACE'])
+  : WORKSPACE_ROOT;
 const LOCAL_DEPLOY = JSON.parse(readFileSync(join(import.meta.dirname, 'local-deploy.json'), 'utf8'));
 const DRY_RUN_FLAG = '--dry-run';
 
@@ -32,6 +35,7 @@ function deployRelease(releaseTag, isDryRun) {
   console.log(`Building ${project} v${version} from ${WORKSPACE_ROOT} (tag commit ${releasedCommit})`);
   refuseTreeThatDiffersFromTag(releaseTag, project, buildPathsOf(project));
   if (project === 'ibid-website') {
+    syncExternalWebsiteContent();
     run('npx', ['nx', 'run', 'ibid-website-api:sync-portfolio']);
   }
   rmSync(join(WORKSPACE_ROOT, 'dist', project), { recursive: true, force: true });
@@ -40,9 +44,34 @@ function deployRelease(releaseTag, isDryRun) {
   publish(project, isDryRun);
 }
 
+function syncExternalWebsiteContent() {
+  if (CONTENT_ROOT === WORKSPACE_ROOT) return;
+  if (!existsSync(CONTENT_ROOT)) {
+    throw new Error(`LOCAL_CONTENT_WORKSPACE does not exist: ${CONTENT_ROOT}`);
+  }
+  const sourceEnv = join(CONTENT_ROOT, 'apps/ibid-website/api/.env');
+  const targetEnv = join(WORKSPACE_ROOT, 'apps/ibid-website/api/.env');
+  if (existsSync(sourceEnv) && !existsSync(targetEnv)) {
+    cpSync(sourceEnv, targetEnv);
+  }
+  const sourcePublic = join(CONTENT_ROOT, 'apps/ibid-website/public');
+  const targetPublic = join(WORKSPACE_ROOT, 'apps/ibid-website/public');
+  for (const folder of ['images', 'content-media', 'pages']) {
+    const src = join(sourcePublic, folder);
+    if (existsSync(src)) {
+      cpSync(src, join(targetPublic, folder), { recursive: true, force: true });
+    }
+  }
+  for (const entry of readdirSync(sourcePublic, { withFileTypes: true })) {
+    if (entry.isFile() && /^google.*\.html$/.test(entry.name)) {
+      cpSync(join(sourcePublic, entry.name), join(targetPublic, entry.name), { force: true });
+    }
+  }
+}
+
 function resolveReleasedCommit(releaseTag) {
   const ref = `refs/tags/${releaseTag}`;
-  run('git', ['fetch', '--quiet', 'origin', `${ref}:${ref}`]);
+  run('git', ['fetch', '--quiet', '--force', 'origin', `${ref}:${ref}`]);
   return readGit(['rev-parse', `${ref}^{commit}`]);
 }
 
@@ -114,7 +143,7 @@ function collectDependencies(graph, project, found = new Set([project])) {
 
 function publish(project, isDryRun) {
   const firebaseProject = readFirebaseProject();
-  const args = ['deploy', '--only', `hosting:${project}`, '--project', firebaseProject];
+  const args = ['deploy', '--only', `hosting:${project}`, '--project', firebaseProject, '--non-interactive'];
   if (isDryRun) {
     console.log(`Dry run: the verified bundle would be deployed with: firebase ${args.join(' ')}`);
     return;
