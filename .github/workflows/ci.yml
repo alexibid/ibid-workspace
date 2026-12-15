@@ -71,6 +71,12 @@ jobs:
       - name: Lint against the warning ceiling
         run: node tools/ci/lint-budget.mjs
 
+      - name: Refresh tags and drop the ones deleted from the remote
+        run: |
+          set -e
+          git fetch --prune --prune-tags --force --quiet origin '+refs/tags/*:refs/tags/*'
+          git submodule foreach --recursive "git fetch --prune --prune-tags --force --quiet origin '+refs/tags/*:refs/tags/*'"
+
       - name: Version history matches the commits
         run: node tools/ci/verify-version-history.mjs
 
