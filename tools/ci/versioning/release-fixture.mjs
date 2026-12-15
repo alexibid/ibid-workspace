@@ -18,7 +18,7 @@ const PREVIOUS_VERSION = '0.1.0';
 export const SUBMODULES = [
   { name: 'utils', root: 'libs/utils', version: '0.3.1' },
   { name: 'kit', root: 'libs/kit', version: '0.5.5', dependencies: { '@fixture/utils': '0.3.1' } },
-  { name: 'site', root: 'apps/site', version: '0.9.2', sharedTool: 'tools/projects/site' },
+  { name: 'site', root: 'apps/site', version: '1.3.2', sharedTool: 'tools/projects/site' },
 ];
 
 export const PROJECTS = [...SUBMODULES, { name: 'menu', root: 'tools/menu', version: '0.2.0' }];

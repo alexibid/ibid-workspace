@@ -24,14 +24,14 @@ describe('release script, end to end', { timeout: 120_000 }, () => {
 
     workspace.release();
 
-    expect(versions()).toEqual({ utils: '0.3.1', kit: '0.5.5', site: '0.9.3', menu: '0.2.0' });
-    expect(tagsOf('apps/site')).toContain('v0.9.3');
-    expect(tagsOf('.')).toContain('site-v0.9.3');
+    expect(versions()).toEqual({ utils: '0.3.1', kit: '0.5.5', site: '1.3.3', menu: '0.2.0' });
+    expect(tagsOf('apps/site')).toContain('v1.3.3');
+    expect(tagsOf('.')).toContain('site-v1.3.3');
     expect(tagsOf('.')).toEqual(
       expect.arrayContaining(['utils-v0.3.1', 'kit-v0.5.5', 'menu-v0.2.0']),
     );
     expect(tagsOf('libs/utils')).toContain('v0.3.1');
-    expect(workspace.text('apps/site/CHANGELOG.md')).toContain('## 0.9.3');
+    expect(workspace.text('apps/site/CHANGELOG.md')).toContain('## 1.3.3');
     expectEverythingPublished();
   });
 
@@ -44,7 +44,7 @@ describe('release script, end to end', { timeout: 120_000 }, () => {
 
     workspace.release();
 
-    expect(versions()).toEqual({ utils: '0.4.0', kit: '0.5.6', site: '0.9.3', menu: '0.2.0' });
+    expect(versions()).toEqual({ utils: '0.4.0', kit: '0.5.6', site: '1.3.3', menu: '0.2.0' });
     expect(workspace.manifest('libs/kit').dependencies).toEqual({ '@fixture/utils': '0.4.0' });
     expect(tagsOf('libs/kit')).toContain('v0.5.6');
     expect(tagsOf('.')).toEqual(expect.arrayContaining(['utils-v0.4.0', 'kit-v0.5.6']));
@@ -52,23 +52,33 @@ describe('release script, end to end', { timeout: 120_000 }, () => {
     expect(workspace.release()).toContain(NOTHING_TO_RELEASE);
   });
 
-  it('takes a breaking change on 0.x to the next minor', () => {
+  it('takes a feat on a stable project to the next minor', () => {
+    workspace.commit('apps/site', 'feat.txt', 'feat(site): add a page');
+
+    workspace.release();
+
+    expect(versions().site).toBe('1.4.0');
+    expect(tagsOf('.')).toContain('site-v1.4.0');
+    expectEverythingPublished();
+  });
+
+  it('takes a breaking change on a stable project to the next major', () => {
     workspace.commit('apps/site', 'break.txt', 'feat(site)!: replace the routes');
 
     workspace.release();
 
-    expect(versions().site).toBe('0.10.0');
-    expect(tagsOf('.')).toContain('site-v0.10.0');
+    expect(versions().site).toBe('2.0.0');
+    expect(tagsOf('.')).toContain('site-v2.0.0');
     expectEverythingPublished();
   });
 
   it('releases once for a change in a shared tool or a project outside a submodule', () => {
     workspace.commit('.', 'tools/projects/site/build.txt', 'fix(site): change the build');
-    workspace.commit('.', 'tools/menu/menu.txt', 'feat(menu): add an entry');
+    workspace.commit('.', 'tools/menu/menu.txt', 'feat(menu)!: replace the entries');
 
     workspace.release();
 
-    expect(versions()).toMatchObject({ site: '0.10.1', menu: '0.3.0' });
+    expect(versions()).toMatchObject({ site: '2.0.1', menu: '0.3.0' });
     expectEverythingPublished();
     expect(workspace.release()).toContain(NOTHING_TO_RELEASE);
   });

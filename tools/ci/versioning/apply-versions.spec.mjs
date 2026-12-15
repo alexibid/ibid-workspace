@@ -31,6 +31,8 @@ const PACKAGES = [
   },
   { name: 'breaking-unstable', version: '0.3.2', specifier: 'major', expected: '0.4.0' },
   { name: 'breaking-stable', version: '1.2.3', specifier: 'major', expected: '2.0.0' },
+  { name: 'featured-stable', version: '1.3.2', specifier: 'minor', expected: '1.4.0' },
+  { name: 'fixed-stable', version: '1.3.2', specifier: 'patch', expected: '1.3.3' },
   { name: 'untouched', version: '0.5.0', expected: '0.5.0' },
 ];
 
