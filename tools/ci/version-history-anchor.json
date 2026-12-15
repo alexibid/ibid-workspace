@@ -1,0 +1,45 @@
+{
+  "boilerplate": {
+    "submodule": "v0.2.11",
+    "container": "boilerplate-v0.2.11"
+  },
+  "oh-save-me": {
+    "submodule": "v0.3.7",
+    "container": "oh-save-me-v0.3.7"
+  },
+  "papikapi": {
+    "submodule": "v0.9.1",
+    "container": "papikapi-v0.9.1"
+  },
+  "papikapi-api": {
+    "submodule": "v0.2.0",
+    "container": "papikapi-api-v0.2.0"
+  },
+  "papikapi-studio": {
+    "submodule": "v0.6.5",
+    "container": "papikapi-studio-v0.6.5"
+  },
+  "ibid-ui": {
+    "submodule": "v0.5.5",
+    "container": "ibid-ui-v0.5.5"
+  },
+  "services": {
+    "submodule": "v0.3.3",
+    "container": "services-v0.3.3"
+  },
+  "testing": {
+    "submodule": "v0.1.2",
+    "container": "testing-v0.1.2"
+  },
+  "utils": {
+    "submodule": "v0.3.1",
+    "container": "utils-v0.3.1"
+  },
+  "workspace-menu": {
+    "container": "workspace-menu-v0.2.0"
+  },
+  "ibid-website": {
+    "submodule": "v1.0.0",
+    "container": "ibid-website-v1.0.0"
+  }
+}

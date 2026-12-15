@@ -75,6 +75,10 @@ jobs:
           NPM_CONFIG_LOGLEVEL: error
         run: node tools/ci/release.mjs
 
+      - name: Version history matches the commits
+        if: steps.guard.outputs.proceed == 'true'
+        run: node tools/ci/verify-version-history.mjs
+
       - name: Summary
         if: always() && steps.guard.outputs.proceed == 'true'
         env:

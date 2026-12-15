@@ -6,6 +6,7 @@
   "packageManager": "npm@11.12.1",
   "scripts": {
     "start": "nx serve oh-save-me",
+    "ports": "tools/workspace/list-ports.sh",
     "build": "node tools/qa/check.mjs --all --tier=build",
     "build:oh-save-me": "nx build oh-save-me",
     "build:boilerplate": "nx build boilerplate",

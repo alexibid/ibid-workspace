@@ -71,6 +71,9 @@ jobs:
       - name: Lint against the warning ceiling
         run: node tools/ci/lint-budget.mjs
 
+      - name: Version history matches the commits
+        run: node tools/ci/verify-version-history.mjs
+
       - name: Types
         env:
           NX_BASE: ${{ steps.shas.outputs.base }}

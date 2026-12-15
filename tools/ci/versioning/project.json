@@ -13,6 +13,8 @@
         "{workspaceRoot}/tools/ci/release.mjs",
         "{workspaceRoot}/tools/ci/release-git.mjs",
         "{workspaceRoot}/tools/ci/build-inputs.mjs",
+        "{workspaceRoot}/tools/ci/verify-version-history.mjs",
+        "{workspaceRoot}/tools/ci/version-history-anchor.json",
         "{workspaceRoot}/nx.json",
         { "externalDependencies": ["nx", "vitest"] }
       ],
